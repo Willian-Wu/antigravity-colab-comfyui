@@ -1,0 +1,37 @@
+{
+  "job_name": "Krea2 Baroque Character Showcase",
+  "deterministic_seeds": true,
+  "defaults": {
+    "workflow": "krea2_turbo_t2i",
+    "unet_name": "auto",
+    "clip_name": "auto",
+    "vae_name": "auto",
+    "width": 1024,
+    "height": 1024,
+    "steps": 8,
+    "cfg": 1.0,
+    "sampler_name": "euler",
+    "scheduler": "simple",
+    "prompt_enhance": false
+  },
+  "prompts": [
+    {
+      "slug": "gothic_apple_palace",
+      "prompt": "Masterpiece anime illustration in rich semi-realistic painterly style, dynamic Dutch angle composition. A pale-skinned anime girl with long flowing dusty-pink hair, small black bat-wing hairclips, wearing an intricate black and crimson gothic lolita corset dress with white lace and gold embroidery, holding a glossy crimson apple near her lips with black satin gloves. Inside an opulent baroque palace hall with gilded marble columns, crystal chandeliers, and dramatic golden afternoon sunbeams casting sharp chiaroscuro shadows."
+    },
+    {
+      "slug": "moonlit_cathedral_knight",
+      "variants": 2,
+      "width": 896,
+      "height": 1152,
+      "prompt": "High-detail painterly anime illustration, dramatic low-angle shot. A silver-haired female knight in ornate obsidian and gold filigree armor holding a glowing translucent greatsword inside a ruined gothic cathedral. Cool moonlight pouring through shattered stained-glass windows, floating embers and mist, sharp contrast, cinematic lighting."
+    },
+    {
+      "slug": "retro_anime_rainy_tokyo",
+      "lora_name": "krea2_retroanime.safetensors",
+      "lora_strength": 0.9,
+      "lora_trigger": "purple retro anime style",
+      "prompt": "Nostalgic 1990s anime night street scene in Shinjuku during light rain, glowing neon reflections on wet asphalt, a young woman holding a clear vinyl umbrella looking up at violet billboards, atmospheric film grain, rich shadow tones."
+    }
+  ]
+}

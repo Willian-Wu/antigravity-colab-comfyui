@@ -29,3 +29,7 @@ models/
 .env.*
 *.pem
 *.key
+
+# Local batch job outputs
+batch_jobs/
+

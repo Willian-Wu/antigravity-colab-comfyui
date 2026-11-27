@@ -1,0 +1,103 @@
+{
+  "job_name": "Dark Fairytale Tarot Cards (Full 20)",
+  "deterministic_seeds": true,
+  "defaults": {
+    "workflow": "krea2_style_reference",
+    "style_images": [
+      "../../../../assets/sample_krea2_output.png"
+    ],
+    "unet_name": "auto",
+    "clip_name": "auto",
+    "vae_name": "auto",
+    "lora_name": "krea2_style_reference.safetensors",
+    "lora_strength": 0.85,
+    "width": 896,
+    "height": 1152,
+    "steps": 8,
+    "cfg": 1.0,
+    "sampler_name": "euler",
+    "scheduler": "simple"
+  },
+  "prompts": [
+    {
+      "slug": "01_snow_white",
+      "prompt": "Vertical dark fairytale collector card character illustration, rich semi-realistic anime painterly style, delicate anime face, dynamic slight Dutch angle. A pale gothic Snow White with long flowing jet-black wavy hair, piercing blood-red eyes, wearing an ornate obsidian velvet and gilded corset gown with a high white Victorian lace collar and ruby brooch. Leaning forward gracefully in black lace gloves, offering a cracked glossy crimson poisoned apple oozing liquid gold toward the viewer. Background of an abandoned gilded baroque hall of shattered mirrors, dramatic golden sunset beams cutting through tall broken arched windows, glittering glass shards and chiaroscuro shadows. No text, no borders, pure illustration."
+    },
+    {
+      "slug": "02_red_riding_hood",
+      "prompt": "Vertical dark fairytale collector card character illustration, rich semi-realistic anime painterly style, delicate expressive anime face, dramatic dynamic angle. A fierce gothic Red Riding Hood with twin braided wine-red hair and sharp glowing amber eyes, wearing a tattered crimson velvet hooded cloak over a dark charcoal leather buckled hunter corset dress and silver chain trim. Looking back over her shoulder with a cold smirk, one hand holding a swinging silver chain lantern, the other resting a carved dark-silver wolf-fang scythe over her shoulder. Set in a fog-shrouded ancient black forest under a colossal crimson blood moon, glowing eerie green wolf eyes among gnarled branches and drifting golden embers. No text, no borders, pure illustration."
+    },
+    {
+      "slug": "03_alice_wonderland",
+      "prompt": "Vertical dark fairytale collector card character illustration, rich semi-realistic anime painterly style, delicate anime face, dramatic tilted perspective. A gothic Alice with long wavy pale-blonde hair tied with a dark navy ribbon and heterochromatic deep blue and gold eyes, wearing an intricate royal cobalt-blue and ivory-white gothic ruffled pinafore dress embroidered with brass clockwork gears and black spades. Weightlessly floating midair while holding a melting ornate bronze pocket watch, dozens of red and black playing cards swirling around her. Inside an inverted surreal baroque giant clocktower interior, cool sapphire starlight and volumetric moonbeams slicing across colossal turning gears. No text, no borders, pure illustration."
+    },
+    {
+      "slug": "04_cinderella",
+      "prompt": "Vertical dark fairytale collector card character illustration, rich semi-realistic anime painterly style, delicate anime face, dynamic fleeing motion composition. A gothic Cinderella with ash-silver updo hair and loose wisps, luminous violet eyes, wearing a midnight-blue and tarnished silver baroque ballgown whose hem disintegrates into glowing ash butterflies and shattered crystal shards. Glancing back urgently while fleeing down grand stairs, clutching a cracked sharp glass slipper dripping starlight sparks. Set on a monumental marble staircase beneath an enormous midnight clock face striking twelve, golden chiming light waves and drifting warm amber embers contrasting against cool midnight blue shadows, no pink tint on hair. No text, no borders, pure illustration."
+    },
+    {
+      "slug": "05_sleeping_beauty",
+      "prompt": "Vertical dark fairytale collector card character illustration, rich semi-realistic anime painterly style, delicate ethereal anime face, languid tilted composition. A gothic Sleeping Beauty with long straight pale lavender-violet hair and half-closed dreamy golden eyes, wearing a flowing ivory silk and deep plum velvet gown entangled in thorny black rose vines and rose-gold filigree. Half-reclining upon a carved gothic stone altar buried in dark roses, one delicate fingertip hovering against the glowing crimson cursed needle of an antique spinning wheel. Inside a ruined gothic tower chapel, cold silver moonlight pouring through tall shattered lancet windows illuminating falling black rose petals. No text, no borders, pure illustration."
+    },
+    {
+      "slug": "06_snow_queen",
+      "prompt": "Vertical dark fairytale collector card character illustration, rich semi-realistic anime painterly style, delicate refined young anime face with sharp frost-blue eyes, regal low-angle portrait composition. A cold ethereal anime Snow Queen with pure ice-white and silver flowing hair illuminated by crisp cold cyan rim light, absolutely no pink tint on hair, crowned with jagged translucent crystal icicles, draped in an extravagant silver-embroidered white fur high-collar mantle over a shimmering ice-blue and silver baroque gown. Seated imperiously upon a carved glacial throne, delicately pinching a levitating shard of cursed ice mirror reflecting fractured blue light. Set inside a colossal gothic ice-cathedral palace beneath shimmering teal and deep indigo northern lights refracting through frozen crystal pillars and drifting snow motes. No text, no borders, pure illustration."
+    },
+    {
+      "slug": "07_little_mermaid",
+      "prompt": "Vertical dark fairytale collector card character illustration, rich semi-realistic anime painterly style, delicate sorrowful anime face, graceful underwater floating composition. A gothic Little Mermaid with long drifting sea-teal and deep turquoise hair, tearful sea-green eyes, wearing pearl-bone ornaments and a dark emerald scaled Victorian bodice transitioning into a luminous translucent iridescent mermaid tail. Suspended weightlessly underwater tilting her head upward, both hands cradling an ornate silver ritual dagger trailing pearlescent seafoam and faint crimson threads. Surrounded by sunken baroque cathedral arches deep beneath the ocean, dramatic cyan-blue Tyndall sunbeams piercing from above and streams of rising silver bubbles, cold aquatic lighting, no pink tint. No text, no borders, pure illustration."
+    },
+    {
+      "slug": "08_puss_in_boots",
+      "prompt": "Vertical dark fairytale collector card character illustration, rich semi-realistic anime painterly style, handsome sharp-featured anime young man, dashing tilted composition. A roguish anthropomorphic Puss in Boots with tousled caramel-orange hair, pointed feline ears, gleaming emerald slit eyes, wearing an opulent dark emerald velvet musketeer coat richly embroidered in gold filigree, crisp white jabot lace, a wide-brimmed plumed cavalier hat, and tall polished black leather boots. Tipping his hat smugly with one boot perched atop an overflowing baroque treasure chest, skillfully balancing a gleaming gold coin on the tip of his drawn rapier. Set in a candlelit baroque royal treasury draped in crimson velvet curtains, glittering mounds of gold coins and warm dramatic candlelight. No text, no borders, pure illustration."
+    },
+    {
+      "slug": "09_pied_piper",
+      "prompt": "Vertical dark fairytale collector card character illustration, rich semi-realistic anime painterly style, enigmatic handsome anime youth, atmospheric angled composition. A dark gothic Pied Piper with wavy dark forest-green hair and heterochromatic gold and emerald eyes, wearing an asymmetric jet-black and antique-gold jester-cut gothic tailcoat with intricate lace cuffs and black leather gloves. Leaning nonchalantly against a weathered gothic stone pillar playing an ornate carved bone flute, glowing spectral emerald musical wisps and swirling shadowy rat silhouettes coiling around his boots. Set on a fog-drenched medieval gothic stone bridge before a looming clocktower at night, eerie viridian lantern light reflecting off wet cobblestones, cool green nocturnal palette, no pink tint. No text, no borders, pure illustration."
+    },
+    {
+      "slug": "10_rapunzel",
+      "prompt": "Vertical dark fairytale collector card character illustration, rich semi-realistic anime painterly style, delicate intense anime face, dramatic vertical window framing. A gothic Rapunzel with impossibly long cascading liquid-gold hair coiled like ornate chains around her shoulders and arms, luminous amber eyes, wearing a deep burgundy and dark-gold laced corset gown patterned with gilded lock motifs. Perched on the ledge of a soaring arched stone tower window, weaving glowing golden hair strands into a delicate birdcage while gripping heavy rusted antique iron shears in her other hand. Set high above a sea of clouds in an isolated baroque stone tower against a blazing crimson-amber sunset sky with circling black ravens. No text, no borders, pure illustration."
+    },
+    {
+      "slug": "11_beauty_and_beast",
+      "prompt": "Vertical dark fairytale collector card character illustration, rich semi-realistic anime painterly style, handsome brooding anime noble young man, dramatic chiaroscuro composition. A cursed gothic Beast Prince with wild layered black-and-silver long hair, glowing dark-gold bestial eyes, curved obsidian horns rising from his brow, wearing a torn royal crimson and obsidian velvet tailcoat with intricate gold embroidery and ragged white cuffs. Kneeling slightly forward, clawed dark iron gauntlets tenderly cradling a glass bell jar containing a single glowing crimson enchanted rose shedding fiery petals. Set inside a decaying thunderstorm-lit baroque glass conservatory, stark lightning flashing through shattered stained-glass domes onto tangled thorny vines. No text, no borders, pure illustration."
+    },
+    {
+      "slug": "12_match_girl",
+      "prompt": "Vertical dark fairytale collector card character illustration, rich semi-realistic anime painterly style, delicate poignant anime face, intimate dramatic lighting contrast. A gothic Little Match Girl with tousled pale ash-blonde short hair dusted with snowflakes and tear-bright golden eyes, bundled in a tattered charcoal-black lace shawl over a worn frost-rimmed Victorian gothic dress. Crouching in a snow-drifted cobblestone corner, cupping both frostbitten hands around a single burning match whose dazzling golden-orange flame blossoms upward into a translucent ethereal mirage of a grand gilded palace chandelier. Set on a blizzard-swept Victorian gothic street at night, stark icy blue-grey snowstorm contrasting vividly with the intense warm amber firelight illuminating her face, no pink tint. No text, no borders, pure illustration."
+    },
+    {
+      "slug": "13_pinocchio",
+      "prompt": "Vertical dark fairytale collector card character illustration, rich semi-realistic anime painterly style, delicate uncanny anime boy, theatrical vertical composition. A gothic ball-jointed doll Pinocchio with neat chestnut-brown hair, hollow luminous amber glass eyes, finely sculpted porcelain ball-jointed hands and limbs, dressed in an ornate crimson-and-black baroque schoolboy vest, ruffled ivory cravat, and gilded brass buttons. Suspended dramatically midair by dozens of glowing golden marionette strings tied to his wrists and shoulders, fiercely gripping antique golden scissors to sever the strings controlling him. Set on the dimly lit stage of an antique baroque puppet theater with towering crimson velvet curtains, dusty golden spotlight beams cutting through shadow. No text, no borders, pure illustration."
+    },
+    {
+      "slug": "14_queen_of_hearts",
+      "prompt": "Vertical dark fairytale collector card character illustration, rich semi-realistic anime painterly style, commanding haughty anime face, imposing low-angle throne composition. A tyrannical gothic Queen of Hearts with elaborate flame-crimson updo hair crowned by a jagged spiked ruby tiara and fierce golden eyes, wearing an extravagant voluminous baroque gown of glossy black, scarlet, and ivory-white checkerboard silk trimmed in heavy gold lace. Leaning arrogantly forward from a towering playing-card throne, gripping a massive gilded halberd scepter entwined with thorny blood-red roses. Set inside a surreal symmetrical crimson rose labyrinth paved with glossy black-and-white marble chessboard tiles beneath a stormy dark scarlet twilight sky. No text, no borders, pure illustration."
+    },
+    {
+      "slug": "15_thumbelina",
+      "prompt": "Vertical dark fairytale collector card character illustration, rich semi-realistic anime painterly style, delicate fairy-like anime face, enchanting macro fantasy composition. A dark gothic Thumbelina with wispy pale-ivory wavy bob hair, gleaming emerald eyes, and translucent black-veined iridescent butterfly wings, wearing a miniature couture fairy dress sculpted from velvety midnight-violet datura flower petals and dewdrop pearls. Curled gracefully inside the glowing heart of a giant nocturnal black-and-violet datura blossom, gently extending a finger to a perched death's-head hawkmoth. Surrounded by a bioluminescent midnight botanical conservatory filled with oversized dark exotic blooms, glowing chartreuse pollen, and drifting firefly stardust. No text, no borders, pure illustration."
+    },
+    {
+      "slug": "16_swan_lake",
+      "prompt": "Vertical dark fairytale collector card character illustration, rich semi-realistic anime painterly style, elegant cold anime face, soaring graceful diagonal composition. A gothic Black Swan Odile with flowing raven-black hair adorned with a sculpted black feather diadem and piercing crimson eyes, wearing an exquisite jet-black sequined gothic ballet tutu layered with translucent dark swan plumes and silver filigree. Poised en pointe skimming across mirror-still water while spreading a pair of magnificent tattered black swan wings, the glassy surface below reflecting a ghostly luminous white swan silhouette. Set on a tranquil obsidian moonlit lake bordered by crumbling white marble baroque colonnades under a huge silver full moon with drifting black feathers, pure cold monochrome silver lighting, no pink tint. No text, no borders, pure illustration."
+    },
+    {
+      "slug": "17_hansel_gretel",
+      "prompt": "Vertical dark fairytale collector card character illustration, rich semi-realistic anime painterly style, cool composed anime face, lively angled composition. A gothic witch-hunter Gretel with honey-blonde twin tails, sharp calm jade-green eyes, wearing a caramel-brown and cream-white gothic maid pinafore dress over black lace, silver daggers and gingerbread talismans strapped to her leather belt. Holding a glowing red-hot wrought-iron oven padlock in one gloved hand while casually biting a dark skull-shaped lollipop dripping molten amber caramel in the other. Standing before an eerie ornate baroque gingerbread cottage deep in a shadowed forest, glowing furnace firelight spilling from stained-sugar windows and swirling embers. No text, no borders, pure illustration."
+    },
+    {
+      "slug": "18_bluebeard",
+      "prompt": "Vertical dark fairytale collector card character illustration, rich semi-realistic anime painterly style, aristocratic cold handsome anime man, ominous vertical corridor composition. A sinister gothic Count Bluebeard with wavy midnight-blue shoulder-length hair and icy silver eyes, wearing a tailored deep midnight-blue velvet military dress coat richly braided with antique silver aiguillettes and a dramatic blood-crimson lining. Standing sideways before a towering sealed wrought-iron chamber door, nonchalantly dangling an ornate ring of antique bronze keys with a single glistening drop of crimson blood on the smallest key. Inside an oppressive endless gothic stone hallway illuminated by flickering wall sconces casting towering dramatic shadows, cold navy and silver lighting, no pink tint. No text, no borders, pure illustration."
+    },
+    {
+      "slug": "19_mad_hatter",
+      "prompt": "Vertical dark fairytale collector card character illustration, rich semi-realistic anime painterly style, eccentric charming anime young man, dynamic tilted tea-party composition. A gothic Mad Hatter with wild silver-and-violet streaked hair and manic heterochromatic gold and violet eyes, wearing an oversized baroque silk top hat tucked with antique price cards and brass watch springs, and a fitted purple-and-black striped velvet tailcoat with lace cravat. Leaning forward with a theatrical grin, pouring a levitating ribbon of glowing luminescent violet tea from an ornate gilded teapot while porcelain teacups and brass pocket watches float weightlessly around him. Set at an endless twilight gothic tea-party ruin, long banquet table overflowing with fractured china and dripping tall candles. No text, no borders, pure illustration."
+    },
+    {
+      "slug": "20_frog_prince",
+      "prompt": "Vertical dark fairytale collector card character illustration, rich semi-realistic anime painterly style, melancholic mysterious handsome anime youth, serene dramatic woodland composition. A cursed gothic Frog Prince with damp cascading dark emerald-green hair clinging to his pale cheek and luminous golden slit eyes, wearing a water-darkened deep forest-green silk baroque royal robe lavishly embroidered with golden water-lily motifs, a tiny black-and-gold poison frog wearing a miniature gold crown perched on his shoulder. Leaning beside an ancient moss-draped stone fountain, holding aloft a radiant gleaming golden sphere dripping sparkling water droplets. Set in a shadowy overgrown baroque forest grotto with golden mist and crisp sunlit Tyndall rays piercing ancient dark canopy, emerald and gold palette, no pink tint. No text, no borders, pure illustration."
+    }
+  ]
+}
