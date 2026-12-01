@@ -43,11 +43,10 @@
   - `local_only`：仅持久化生成图片、工作流与自定义 LoRA，适合 15GB 免费网盘。
 - **开箱即用的预置工作流**
   - 自动拉取官方 `Krea-2 文生图`（`krea2_turbo_t2i.json`）与 `Krea-2 风格参考`（`krea2_style_reference.json`）模板，并自动将模板内的权重文件名替换为本次下载的版本，免去手动改节点下拉框。
-- **内置 Antigravity Skill + 零依赖无人值守批处理、角色特训与图生视频工具链（`comfyui-batch-gen`）**
-  - 克隆仓库即可被 Antigravity 自动识别（`.agents/skills/comfyui-batch-gen/SKILL.md`），也支持脱离 Agent 单独命令行运行；
-  - 纯 Python 3 标准库实现（零 `pip install` 依赖），支持 `probe` 探活、`validate` 零算力预检与 CU 成本估算、SHA-256 去重参考图上传、多变体展开（`variants`）、瞬态超时重试、连续失败熔断、`--skip-existing` 断连续跑、自动下载本地成图并实时生成暗色网页画廊 `gallery.html`；
-  - **完整角色 LoRA 特训与 Wan 2.2 图生视频闭环**：涵盖 8 张补盲解耦数据集生成、零显存后台预拉底模与 I2V 权重（`prefetch_l4_models.py`）、全量质检挑图与 Drive 上传、训练过程定时盯盘与早停甜点选步、纯 T2I 跨界首秀以及 **Wan 2.2 14B FP8 + LightX2V 4 步图生视频**（`run_wan22_i2v.py`）；
-  - 除内置 Krea 2 T2I 与 Style Reference API 图外，还支持加载任意从 ComfyUI 导出的 API JSON（兼容 FLUX.2 / Qwen-Image / SDXL 等）。
+- **内置 3 个模块化的 Antigravity Skill（克隆即用，按需加载）**
+  - **`comfyui-batch-gen`**：纯 Python 3 标准库实现（零 `pip install` 依赖），支持 `probe` 探活、`validate` 零算力预检与 CU 成本估算、SHA-256 去重参考图上传、多变体展开（`variants`）、瞬态超时重试、连续失败熔断、`--skip-existing` 断连续跑、自动下载本地成图并实时生成暗色网页画廊 `gallery.html`；除内置 Krea 2 T2I 与 Style Reference API 图外，还支持加载任意从 ComfyUI 导出的 API JSON（兼容 FLUX.2 / Qwen-Image / SDXL 等）；
+  - **`krea2-lora-train`**：角色 LoRA 特训全闭环，涵盖 8 张补盲解耦数据集生成、零显存后台预拉底模（`prefetch_l4_models.py`）、全量质检挑图与 Drive 上传、训练过程定时盯盘与早停甜点选步、纯 T2I 跨界首秀验证；
+  - **`wan22-i2v`**：基于 **Wan 2.2 14B FP8 + LightX2V 4 步加速** 的画质优先图生视频 API 工具链（`run_wan22_i2v.py`），自动处理 L4 显存移交与动态卡输出。
 - **双模式公网访问 & 健壮排障**
   - 默认内置 `cloudflared` 临时隧道（免注册，电脑/手机均可访问），并自动附加 `--enable-cors-header *` 避免跨站 403；同时支持切换 Google Colab 原生 `colab_proxy` 端口代理。
 
@@ -62,20 +61,21 @@
 ├── workflows/
 │   ├── krea2_turbo_t2i.json                           # Krea 2 Turbo 文生图工作流
 │   └── krea2_style_reference.json                     # Krea 2 Style Reference 风格参考工作流
-├── .agents/skills/comfyui-batch-gen/                  # Antigravity 工作区 Skill（克隆即用）
-│   ├── SKILL.md                                       # Agent 自动化出图、角色 LoRA 特训与 Wan 2.2 I2V 操作手册
-│   ├── scripts/
-│   │   ├── comfy_batch.py                             # 零依赖 ComfyUI 无人值守批处理 CLI
-│   │   ├── prefetch_l4_models.py                      # Colab L4 零显存后台模型预拉脚本（原子落盘 Drive）
-│   │   └── run_wan22_i2v.py                           # Wan 2.2 14B FP8 + LightX2V 4 步图生视频 API 脚本
-│   ├── examples/
-│   │   ├── prompts.example.json                       # 基础 T2I + LoRA + 多变体示例清单
-│   │   ├── dark_fairytale_20.json                     # 20 张暗黑童话卡牌 Style Reference 实测清单
-│   │   ├── lora_coverage_8.json                       # 8 张角色 LoRA 补盲与服装/光影解耦清单模板
-│   │   └── lora_showcase_6.json                       # 6 场景纯 T2I 角色 LoRA 跨界首秀验证清单
-│   └── references/
-│       ├── architecture-and-tips.md                   # 清单规范、自定义 API 工作流与成本参考
-│       └── character-lora-training.md                 # L4 角色 LoRA 特训、Drive 盯盘早停与 Wan 2.2 I2V 实战手册
+├── .agents/skills/                                    # Antigravity 工作区 Skills（克隆即用）
+│   ├── comfyui-batch-gen/                             # Skill 1：批量出图与 Style Reference
+│   │   ├── SKILL.md                                   # 自动化出图操作手册与硬规则
+│   │   ├── scripts/comfy_batch.py                     # 零依赖 ComfyUI 无人值守批处理 CLI
+│   │   ├── examples/                                  # prompts.example.json / dark_fairytale_20.json
+│   │   └── references/architecture-and-tips.md        # 清单规范、自定义 API 工作流与成本参考
+│   ├── krea2-lora-train/                              # Skill 2：Krea 2 角色 LoRA 特训与盯盘
+│   │   ├── SKILL.md                                   # 补盲、预拉、挑图上传、盯盘早停手册
+│   │   ├── scripts/prefetch_l4_models.py              # Colab L4 零显存后台模型预拉脚本（原子落盘 Drive）
+│   │   ├── examples/                                  # lora_coverage_8.json / lora_showcase_6.json
+│   │   └── references/character-lora-training.md      # L4 角色 LoRA 特训与早停实战手册
+│   └── wan22-i2v/                                     # Skill 3：Wan 2.2 14B FP8 图生视频
+│       ├── SKILL.md                                   # 4 步 LightX2V 动态卡操作手册
+│       ├── scripts/run_wan22_i2v.py                   # Wan 2.2 14B FP8 + LightX2V 4 步图生视频 API 脚本
+│       └── references/wan22-i2v-guide.md              # 17 节点图架构、显存移交与排障指南
 ├── assets/
 │   ├── batch_20cards_showcase.jpg                     # 20 张暗黑童话卡牌实测总览拼图
 │   ├── sample_krea2_output.png                        # Krea 2 Turbo 基准样图（1024×1024）
@@ -114,11 +114,11 @@
 启动 Colab 第 5 格拿到 `https://xxxx.trycloudflare.com` 链接后，有两种批跑方式：
 
 ### 方式 A：作为 Antigravity Skill 让 AI Agent 全自动执行（推荐）
-- **当前仓库内即开即用**：克隆本仓库并在 Antigravity 中打开，`.agents/skills/comfyui-batch-gen/` 会被自动发现。
+- **当前仓库内即开即用**：克隆本仓库并在 Antigravity 中打开，`.agents/skills/` 下的 3 个 Skill 会被自动发现。
 - **设为全局 Skill（跨所有项目生效）**：
   ```bash
   mkdir -p ~/.gemini/config/skills
-  cp -R .agents/skills/comfyui-batch-gen ~/.gemini/config/skills/
+  cp -R .agents/skills/comfyui-batch-gen .agents/skills/krea2-lora-train .agents/skills/wan22-i2v ~/.gemini/config/skills/
   ```
 - 然后直接用自然语言发任务，例如：
   > “我想做一套暗黑童话卡牌，一共 20 个角色，画幅 896×1152，画风参考 `assets/sample_krea2_output.png`。先别出图，帮我出 20 人设定表，确认后再用 `comfyui-batch-gen` 连 `https://xxxx.trycloudflare.com` 先出 3 张试水。”
