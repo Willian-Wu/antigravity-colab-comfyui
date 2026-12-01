@@ -1,80 +1,67 @@
 ---
 name: comfyui-batch-gen
 description: >-
-  Use this skill when the user wants AI-agent automated image generation or
+  Use this skill when the user wants AI-agent automated image generation,
   large-batch unattended image generation (自动出图 / 批量出图 / 无人值守出图 /
-  batch text-to-image / Style Reference batch) against a ComfyUI server
-  (such as Google Colab L4/A100 ComfyUI over cloudflared/proxy or local ComfyUI).
-  Handles prompt expansion into a structured JSON manifest, zero-GPU pre-flight
-  validation, resumable queued API execution with retries, local image download,
-  and automatic HTML gallery generation.
+  batch text-to-image / Style Reference batch), Krea 2 Character LoRA special
+  training (角色特训 / 角色 LoRA 微调 / 补盲数据集 / 挑图上传 Drive / 训练盯盘监控 /
+  选步数发布), Colab L4 background model prefetching, or Wan 2.2 14B FP8
+  Image-to-Video (图生视频 / 动态卡) against a ComfyUI server (Google Colab
+  L4/A100 over cloudflared/proxy or local ComfyUI). Handles prompt expansion,
+  zero-GPU validation, resumable API batching, visual quality triage, Drive
+  upload & scheduled training supervision, and MP4 video generation.
 ---
 
-# ComfyUI Automated & Unattended Batch Image Generation
+# ComfyUI Automated Batch Gen, Krea 2 Character LoRA Special Training & Wan 2.2 I2V
 
-End-to-end workflow for turning high-level creative briefs, CSV/Markdown lists, or style-transfer tasks into unattended, resumable batch image generation jobs via the ComfyUI HTTP API (with native out-of-the-box support for **Krea 2 Turbo / RAW**, **Krea 2 Style Reference**, and arbitrary exported **ComfyUI API workflows**).
+End-to-end agent workflow for **Google Colab L4 / A100 + ComfyUI + Krea 2 + Wan 2.2**:
+- **Workflow A (Batch Image Generation)**: Unattended, resumable text-to-image, Style Reference, and custom ComfyUI API workflows via [scripts/comfy_batch.py](./scripts/comfy_batch.py).
+- **Workflow B (Character LoRA Special Training / 角色特训 & Wan 2.2 I2V)**: Full IP creation loop — 8-shot decoupling dataset expansion + zero-VRAM model prefetching ([scripts/prefetch_l4_models.py](./scripts/prefetch_l4_models.py)) → strict visual triage & Google Drive upload → `krea2_lora_train_colab.ipynb` training with Drive-based scheduled supervision & early-stop selection → pure-T2I LoRA cross-world showcase → **Wan 2.2 14B FP8 + LightX2V 4-step I2V** ([scripts/run_wan22_i2v.py](./scripts/run_wan22_i2v.py)).
 
-All execution is handled by the zero-dependency Python 3 runner: [scripts/comfy_batch.py](./scripts/comfy_batch.py) (resolve the script path relative to this `SKILL.md` directory — e.g. `.agents/skills/comfyui-batch-gen/scripts/comfy_batch.py` inside this repo, or `~/.gemini/config/skills/comfyui-batch-gen/scripts/comfy_batch.py` when installed globally).
+Resolve all relative script paths from this `SKILL.md` directory (e.g., `.agents/skills/comfyui-batch-gen/scripts/...` inside the repo, or `~/.gemini/config/skills/comfyui-batch-gen/scripts/...` when installed globally).
 
 ## Hard Rules
 
 1. **Pre-flight before burning GPU**: Always run `validate` (`--dry-run`) before launching `run`. For batches of **10+ images**, present the prompt count, estimated runtime, and estimated Colab Compute Unit (CU) cost and get user confirmation first.
-2. **Never poll in a sleep loop**: Launch `comfy_batch.py run` as a single command (backgrounded if long, with `NotificationTimeoutSeconds`), and wait for reactive completion notification rather than writing shell `sleep` polling loops.
+2. **Never poll in a sleep loop**: Launch `comfy_batch.py run` or `run_wan22_i2v.py` as a single command (backgrounded if long, with `NotificationTimeoutSeconds`), and wait for reactive completion notification rather than writing shell `sleep` polling loops. For multi-hour LoRA training supervision, use the `schedule` tool (`*/25 * * * *`) instead of shell loops.
 3. **Never lose progress on disconnect**: Keep `--skip-existing` enabled (default). If a Colab tunnel drops mid-batch, ask the user for the new tunnel URL and re-run the exact same command — completed items in `results.jsonl` / `images/` are skipped automatically.
-4. **Always remind about idle GPU cost**: After a batch finishes (or fails permanently), remind the user to disconnect the Colab runtime (`L4 ≈ 1.71 CU/h`, `A100 ≈ 8.71 CU/h`) so idle GPUs do not burn Compute Units.
-5. **No leaked tunnel URLs or tokens**: Never commit live `trycloudflare.com` URLs, OAuth tokens, or API keys into Git repositories.
+4. **Single-L4 discipline & idle GPU reminders**: Never leave both the inference notebook and LoRA training notebook running on L4 simultaneously (double CU burn). After any job finishes (or fails permanently), remind the user to disconnect the Colab runtime (`L4 ≈ 1.71 CU/h`, `A100 ≈ 8.71 CU/h`). Do **not** recommend standard 12.7 GB-RAM Colab T4 for Krea 2 FP8 or Wan 2.2 14B (guaranteed RAM OOM).
+5. **No leaked tunnel URLs, personal IDs, or tokens**: Never commit live `trycloudflare.com` URLs, personal Drive IDs/emails, OAuth tokens, or API keys into Git repositories.
 
 ---
 
-## Step 1: Locate & Probe the ComfyUI Server
+## Workflow A: Automated & Unattended Batch Image Generation
 
-1. Obtain the ComfyUI server base URL from the user (e.g., `https://xxxx.trycloudflare.com` from Colab Cell 5, or `http://127.0.0.1:8188` locally).
-   - If the user already has ComfyUI open in Chrome and asks you to find it, you may inspect open tabs via Chrome DevTools (`list_pages`) to get the active `trycloudflare.com` / `localhost:8188` URL.
-2. Probe the server to verify connectivity, GPU VRAM, queue status, and available Krea-2 / custom checkpoints & LoRAs:
+### Step 1: Locate & Probe the ComfyUI Server
+1. Obtain the ComfyUI server base URL from the user (e.g., `https://xxxx.trycloudflare.com` from Colab Cell 5, or `http://127.0.0.1:8188` locally; strip any trailing `#fragment`).
+   - If the user asks you to find an already-open ComfyUI tab in Chrome, inspect open tabs via Chrome DevTools (`list_pages`).
+2. Probe the server to verify connectivity, GPU VRAM, queue status, and installed checkpoints/LoRAs:
    ```bash
    python3 .agents/skills/comfyui-batch-gen/scripts/comfy_batch.py probe \
      --server "<COMFY_URL>"
    ```
-3. If `probe` fails, guide the user to verify Colab Cell 5 is running (or switch `TUNNEL_MODE` between `cloudflared` and `colab_proxy`).
+3. If `probe` fails (e.g., HTTP 530), guide the user to verify Colab Cell 5 is running (or switch `TUNNEL_MODE` between `cloudflared` and `colab_proxy`).
 
----
-
-## Step 2: Author the Batch Manifest (`prompts.json`)
-
-Create a dedicated output/job directory inside the user's workspace (e.g., `./batch_jobs/<job_name>/`) and write `prompts.json`.
-
-- Reference examples: [examples/prompts.example.json](./examples/prompts.example.json) (T2I + LoRA + variants) and [examples/dark_fairytale_20.json](./examples/dark_fairytale_20.json) (full 20-card Style Reference deck)
+### Step 2: Author the Batch Manifest (`prompts.json`)
+Create a dedicated job directory inside the user's workspace (e.g., `./batch_jobs/<job_name>/`) and write `prompts.json`.
+- Reference examples: [examples/prompts.example.json](./examples/prompts.example.json), [examples/dark_fairytale_20.json](./examples/dark_fairytale_20.json), [examples/lora_coverage_8.json](./examples/lora_coverage_8.json), [examples/lora_showcase_6.json](./examples/lora_showcase_6.json)
 - Full field schema & custom API workflow syntax: [references/architecture-and-tips.md](./references/architecture-and-tips.md)
 
-### Prompt Authoring Best Practices
-- **Expand brief ideas into rich English visual prompts** (subject, pose/action, costume/material details, framing/camera angle, environment, lighting/atmosphere, rendering style) unless the user specifically requires verbatim prompts or rendered Chinese/English text.
-- **Set `prompt_enhance: false`** when you (the Agent) already wrote detailed prompts — this saves VRAM and several seconds per image and prevents drift. Set `prompt_enhance: true` only for short 1-line user keywords.
-- **Use `defaults`** at top level to lock shared resolution (`width`, `height`), `workflow` (`krea2_turbo_t2i` or `krea2_style_reference`), `unet_name: "auto"`, `clip_name: "auto"`, `steps` (`8` for Turbo, `52` for RAW), `cfg` (`1.0` for Turbo, `3.5` for RAW), optional `lora_name` / `lora_strength` (recommended `0.85` for Style Reference to avoid color leakage on cool-toned characters), and optional shared `style_images`.
-- **Use `variants: N`** on an item when the user wants multiple seed explorations of the same concept (auto-expands to `<slug>_v1`..`<slug>_vN`).
-- **Keep `slug` filesystem-safe** (`[a-zA-Z0-9_-]+`, unique per item).
+**Prompt authoring best practices**:
+- Expand brief ideas into rich English visual prompts (subject, pose/action, costume/material, framing/angle, environment, lighting, rendering style) unless verbatim text is required.
+- Set `prompt_enhance: false` when you already wrote detailed prompts (saves VRAM & time and prevents drift).
+- Use `defaults` to lock `width`, `height`, `workflow` (`krea2_turbo_t2i` or `krea2_style_reference`), `unet_name: "auto"`, `clip_name: "auto"`, `steps` (`8` Turbo / `52` RAW), `cfg` (`1.0` Turbo / `3.5` RAW), `lora_name` / `lora_strength` (`0.85` for Style Reference daylight/clean shots, `0.78` for outfit-decoupling shots, `0.85` for pure-T2I character LoRAs), and `lora_trigger`.
+- Add `no text, no readable signs, no logos` on urban/neon scenes when using a character LoRA trigger word so Krea 2 does not print the trigger token on signs.
 
----
-
-## Step 3: Validate & Estimate Cost (Checkpoint)
-
-Run zero-GPU pre-flight validation against the manifest (and optionally check model existence on the live server):
-
+### Step 3: Validate & Estimate Cost (Checkpoint)
 ```bash
 python3 .agents/skills/comfyui-batch-gen/scripts/comfy_batch.py validate \
   --manifest "<JOB_DIR>/prompts.json" \
   --server "<COMFY_URL>"
 ```
+Verify zero schema/duplicate errors, all local `style_images` exist, and requested models/LoRAs exist on the live server. For **10+ images**, summarize image count, estimated duration, and estimated CU cost and get confirmation first.
 
-Verify:
-- Zero schema errors, zero duplicate slugs, all local `style_images` paths exist, and requested `unet_name` / `clip_name` / `vae_name` / `lora_name` are present on the server.
-- For **10+ images**, summarize total image count, estimated duration, and estimated Colab CU cost for the user and wait for confirmation before starting `run`.
-
----
-
-## Step 4: Execute Unattended Batch Run
-
-Run the resumable batch job:
-
+### Step 4: Execute Unattended Batch Run
 ```bash
 python3 .agents/skills/comfyui-batch-gen/scripts/comfy_batch.py run \
   --server "<COMFY_URL>" \
@@ -84,28 +71,35 @@ python3 .agents/skills/comfyui-batch-gen/scripts/comfy_batch.py run \
   --timeout 600 \
   --json-summary
 ```
+Built-in guarantees: auto L4 FP8 / A100 BF16 selection, SHA-256 reference image upload deduplication, resumable `results.jsonl` ledger, live-updating `gallery.html`, and 3-error circuit breaker.
 
-Key behaviors built into `comfy_batch.py run`:
-- **Auto-detects L4 FP8 vs A100 BF16** when `unet_name`/`clip_name` is `"auto"`.
-- **Deduplicates reference image uploads** (`/upload/image`) by SHA-256 so shared `style_images` upload only once per run.
-- **Resumable ledger**: Writes every completed/failed item to `<JOB_DIR>/out/results.jsonl`, downloads PNGs to `<JOB_DIR>/out/images/<slug>.png`, and updates `<JOB_DIR>/out/gallery.html` incrementally after each image.
-- **Circuit breaker**: Aborts cleanly after `--max-consecutive-errors` (default `3`) consecutive server/tunnel failures so a disconnected Colab never hangs indefinitely.
-- **Resuming after disconnect**: Re-run the exact same command with the new `--server` URL; already generated images are skipped automatically.
+### Step 5: Verify, Deliver Gallery & Shutdown Reminder
+1. Inspect the JSON summary and visually spot-check generated PNGs with `read_file`.
+2. Report succeeded/skipped/failed counts, avg seconds/image, clickable links to `<JOB_DIR>/out/images/` and `<JOB_DIR>/out/gallery.html`, and resume command if any item failed.
+3. Remind the user to disconnect their Colab GPU runtime when idle.
 
 ---
 
-## Step 5: Verify, Deliver Gallery & Shutdown Reminder
+## Workflow B: Character LoRA Special Training (角色特训) & Wan 2.2 I2V
 
-1. Inspect the final JSON summary printed by `comfy_batch.py run` (and spot-check 1–2 generated PNGs with `read_file` if helpful to verify visual quality / prompt adherence).
-2. Report to the user with clickable file links:
-   - Total succeeded / skipped / failed count and average seconds per image
-   - Output directory (`<JOB_DIR>/out/images/`)
-   - Visual contact sheet (`<JOB_DIR>/out/gallery.html`) — tell the user they can open it directly in their browser to review and pick winners
-   - If any items failed, show the exact resume/retry command (re-running `comfy_batch.py run` with default `--skip-existing` retries only the missing/failed items)
-3. **Remind the user to disconnect their Colab GPU runtime** once they are done generating to avoid idle CU charges.
+Use this 4-stage pipeline whenever the user wants to lock a fixed character into a reusable **Krea 2 LoRA** and/or animate hero shots into **Wan 2.2 14B FP8 videos**. Read the complete benchmarks, caption checks, and gotchas in [references/character-lora-training.md](./references/character-lora-training.md) before running.
+
+1. **Stage 1 — Parallel Dataset Expansion & Zero-VRAM Model Prefetch**:
+   - While ComfyUI is warm, run an **8-shot LoRA coverage & decoupling pack** ([examples/lora_coverage_8.json](./examples/lora_coverage_8.json): 2 close-ups, 2 daylight full-body, 2 bright expression/indoor, 2 casual outfit-decoupling shots at `lora_strength: 0.78`) so the dataset reaches ~40% decoupled / ~60% signature shots.
+   - Simultaneously give the user [scripts/prefetch_l4_models.py](./scripts/prefetch_l4_models.py) to run in Colab Terminal (`nohup python3 /content/prefetch_l4_models.py --groups upscale,lora,i2v > /content/prefetch.log 2>&1 &`) — zero VRAM usage, pulls `4x-UltraSharp`, `krea2_raw_bf16.safetensors` (26.28 GB), and Wan 2.2 14B FP8 + LightX2V 4-step weights (~38.03 GB) atomically into Drive while GPU renders.
+2. **Stage 2 — Strict Visual Triage & Google Drive Upload**:
+   - Inspect **every** candidate PNG with `read_file`; exclude hairline/bangs drift, age/proportion drift, or broken hands to curate **15–18 clean images**.
+   - If the `gdrive` plugin is connected, inspect `MyDrive/ComfyUI_Krea2/datasets/` first (match any folder already initialized by Colab Cell 2) and upload via `gdrive mutate upload`, verifying final remote count.
+3. **Stage 3 — Colab LoRA Training & Scheduled Drive Supervision (盯盘)**:
+   - Remind the user to **disconnect the ComfyUI L4** before starting `krea2_lora_train_colab.ipynb`.
+   - Remind them to set `CHARACTER_CLASS` accurately (e.g., `"anime girl"` for 2D/painterly characters instead of `"young woman"`), verify `.txt` captions on Drive do not leak hair/eye color, and keep `PUBLISH_FILENAME` in Cell 8 blank or a bare filename (never a directory path).
+   - If asked to monitor training, set a `schedule` cron (`*/25 * * * *`, `MaxIterations: 20`) to inspect `MyDrive/ComfyUI_Krea2/train_output/<JOB_NAME>/` via `gdrive readonly`, download & visually evaluate `samples/` at Steps `500 / 750 / 1000 / 1250`, alert if stalled > 55 min, recommend early stop once likeness + casual generalization peak (commonly **Step 1000**, saving ~3.5h / ~6 CU), then cancel the schedule (`manage_task kill`) and remind them to disconnect L4.
+4. **Stage 4 — Pure-T2I Cross-World Showcase & Wan 2.2 14B I2V**:
+   - Back in ComfyUI, run a pure-T2I showcase batch ([examples/lora_showcase_6.json](./examples/lora_showcase_6.json), `workflow: "krea2_turbo_t2i"`, `lora_strength: 0.85`, ~55s/img warm on L4).
+   - Animate hero shots with [scripts/run_wan22_i2v.py](./scripts/run_wan22_i2v.py) (`576×768`, `81` frames @ `16fps`, `steps=4`, `split_step=2`, `cfg=1.0`, `shift=5.0`; calls `/free` on the first clip to unload Krea 2, pass `--no-free` on subsequent clips to keep Wan 2.2 hot).
 
 ---
 
 ## Optional: Fully Headless Cloud Auto-Boot / Auto-Shutdown
 
-If the user does not want to open Colab in a browser at all (full hands-off `up → batch → down` with wattage circuit breaking), see the headless orchestration notes in [references/architecture-and-tips.md](./references/architecture-and-tips.md#headless-colab-ultra-integration).
+For zero-browser unattended `up → batch → down` orchestration with wattage circuit breaking, see [references/architecture-and-tips.md](./references/architecture-and-tips.md#5-headless-colab-ultra-integration-optional).

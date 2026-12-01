@@ -1,8 +1,9 @@
 # ComfyUI + Krea 2 on Google Colab（L4 / A100 一键部署 + AI Agent 批量出图）
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Willian-Wu/antigravity-colab-comfyui/blob/main/comfyui_krea2_colab.ipynb)
+[![Open In Colab - ComfyUI 推理](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Willian-Wu/antigravity-colab-comfyui/blob/main/comfyui_krea2_colab.ipynb)
+[![Open In Colab - 角色 LoRA 微调](https://img.shields.io/badge/Colab-Krea2%20%E8%A7%92%E8%89%B2%20LoRA%20%E5%BE%AE%E8%B0%83-F9AB00?logo=googlecolab&logoColor=white)](https://colab.research.google.com/github/Willian-Wu/antigravity-colab-comfyui/blob/main/krea2_lora_train_colab.ipynb)
 
-一套面向 **Google Colab（L4 24GB / A100 40GB-80GB）** 与 **Google Drive 持久化存储** 优化的开源文生图一体化方案，同时内置 **Antigravity Agent Skill（`comfyui-batch-gen`）** 与零依赖批处理引擎：既可以在浏览器里交互式玩 ComfyUI，也可以直接让 AI Agent 对接 Colab ComfyUI API 实现**大批量无人值守出图、风格锁定与自动画廊交付**。
+一套面向 **Google Colab（L4 24GB / A100 40GB-80GB）** 与 **Google Drive 持久化存储** 优化的开源文生图一体化方案，同时内置 **Krea 2 角色 LoRA 微调 Notebook（`ostris/ai-toolkit`）**、**Antigravity Agent Skill（`comfyui-batch-gen`）** 与零依赖批处理引擎：既可以在浏览器里交互式玩 ComfyUI、训练专属角色 LoRA，也可以直接让 AI Agent 对接 Colab ComfyUI API 实现**大批量无人值守出图、风格锁定与自动画廊交付**。
 
 无需注册 Krea 官网账号或购买云端 API，全程基于 Hugging Face 开放权重（`Comfy-Org/Krea-2`）与最新版 ComfyUI 在 Colab GPU 上独立运行。
 
@@ -42,9 +43,10 @@
   - `local_only`：仅持久化生成图片、工作流与自定义 LoRA，适合 15GB 免费网盘。
 - **开箱即用的预置工作流**
   - 自动拉取官方 `Krea-2 文生图`（`krea2_turbo_t2i.json`）与 `Krea-2 风格参考`（`krea2_style_reference.json`）模板，并自动将模板内的权重文件名替换为本次下载的版本，免去手动改节点下拉框。
-- **内置 Antigravity Skill + 零依赖无人值守批处理引擎（`comfyui-batch-gen`）**
+- **内置 Antigravity Skill + 零依赖无人值守批处理、角色特训与图生视频工具链（`comfyui-batch-gen`）**
   - 克隆仓库即可被 Antigravity 自动识别（`.agents/skills/comfyui-batch-gen/SKILL.md`），也支持脱离 Agent 单独命令行运行；
   - 纯 Python 3 标准库实现（零 `pip install` 依赖），支持 `probe` 探活、`validate` 零算力预检与 CU 成本估算、SHA-256 去重参考图上传、多变体展开（`variants`）、瞬态超时重试、连续失败熔断、`--skip-existing` 断连续跑、自动下载本地成图并实时生成暗色网页画廊 `gallery.html`；
+  - **完整角色 LoRA 特训与 Wan 2.2 图生视频闭环**：涵盖 8 张补盲解耦数据集生成、零显存后台预拉底模与 I2V 权重（`prefetch_l4_models.py`）、全量质检挑图与 Drive 上传、训练过程定时盯盘与早停甜点选步、纯 T2I 跨界首秀以及 **Wan 2.2 14B FP8 + LightX2V 4 步图生视频**（`run_wan22_i2v.py`）；
   - 除内置 Krea 2 T2I 与 Style Reference API 图外，还支持加载任意从 ComfyUI 导出的 API JSON（兼容 FLUX.2 / Qwen-Image / SDXL 等）。
 - **双模式公网访问 & 健壮排障**
   - 默认内置 `cloudflared` 临时隧道（免注册，电脑/手机均可访问），并自动附加 `--enable-cors-header *` 避免跨站 403；同时支持切换 Google Colab 原生 `colab_proxy` 端口代理。
@@ -55,19 +57,25 @@
 
 ```text
 .
-├── comfyui_krea2_colab.ipynb                          # Google Colab 一键部署 Notebook
+├── comfyui_krea2_colab.ipynb                          # Google Colab ComfyUI + Krea 2 一键部署 Notebook
+├── krea2_lora_train_colab.ipynb                       # Google Colab Krea 2 角色 LoRA 微调训练 Notebook（ai-toolkit）
 ├── workflows/
 │   ├── krea2_turbo_t2i.json                           # Krea 2 Turbo 文生图工作流
 │   └── krea2_style_reference.json                     # Krea 2 Style Reference 风格参考工作流
 ├── .agents/skills/comfyui-batch-gen/                  # Antigravity 工作区 Skill（克隆即用）
-│   ├── SKILL.md                                       # Agent 自动化出图操作手册与硬规则
+│   ├── SKILL.md                                       # Agent 自动化出图、角色 LoRA 特训与 Wan 2.2 I2V 操作手册
 │   ├── scripts/
-│   │   └── comfy_batch.py                             # 零依赖 ComfyUI 无人值守批处理 CLI
+│   │   ├── comfy_batch.py                             # 零依赖 ComfyUI 无人值守批处理 CLI
+│   │   ├── prefetch_l4_models.py                      # Colab L4 零显存后台模型预拉脚本（原子落盘 Drive）
+│   │   └── run_wan22_i2v.py                           # Wan 2.2 14B FP8 + LightX2V 4 步图生视频 API 脚本
 │   ├── examples/
 │   │   ├── prompts.example.json                       # 基础 T2I + LoRA + 多变体示例清单
-│   │   └── dark_fairytale_20.json                     # 20 张暗黑童话卡牌 Style Reference 实测清单
+│   │   ├── dark_fairytale_20.json                     # 20 张暗黑童话卡牌 Style Reference 实测清单
+│   │   ├── lora_coverage_8.json                       # 8 张角色 LoRA 补盲与服装/光影解耦清单模板
+│   │   └── lora_showcase_6.json                       # 6 场景纯 T2I 角色 LoRA 跨界首秀验证清单
 │   └── references/
-│       └── architecture-and-tips.md                   # 清单规范、自定义 API 工作流与成本参考
+│       ├── architecture-and-tips.md                   # 清单规范、自定义 API 工作流与成本参考
+│       └── character-lora-training.md                 # L4 角色 LoRA 特训、Drive 盯盘早停与 Wan 2.2 I2V 实战手册
 ├── assets/
 │   ├── batch_20cards_showcase.jpg                     # 20 张暗黑童话卡牌实测总览拼图
 │   ├── sample_krea2_output.png                        # Krea 2 Turbo 基准样图（1024×1024）
@@ -142,6 +150,19 @@ python3 .agents/skills/comfyui-batch-gen/scripts/comfy_batch.py run \
 ```
 
 运行过程中每完成一张都会实时刷新 `./batch_jobs/demo/out/gallery.html`，双击用浏览器打开即可边看边挑图。
+
+---
+
+## 快速开始（三）：Krea 2 角色 LoRA 微调训练（RAW 训 → Turbo 推）
+
+如需跨场景稳定锁定**固定角色 / 人物形象**，可使用配套训练笔记本 [`krea2_lora_train_colab.ipynb`](krea2_lora_train_colab.ipynb)（基于 `ostris/ai-toolkit` 原生 `krea2` 架构，与推理 Notebook 共享同一个 `MyDrive/ComfyUI_Krea2` 目录）：
+
+1. **打开训练 Notebook 并选 L4 / A100 GPU**：运行第 1 ~ 2 格挂载 Drive 并初始化 `MyDrive/ComfyUI_Krea2/datasets/<CHARACTER_NAME>/`，上传 **10 ~ 25 张**多角度、多服装/光线的清晰角色图。
+2. **零 HF Token 准备底模 + 自动打标**：
+   - 第 3 ~ 4 格安装 `ai-toolkit` 并从公开仓库 `Comfy-Org/Krea-2` 拉取未蒸馏底座 `krea2_raw_bf16.safetensors`（持久化到共享 `models/diffusion_models/`，亦支持 `krea2_turbo_bf16` + `ostris/krea2_turbo_training_adapter`）。
+   - 第 5 格自动体检素材并复用 `Qwen/Qwen3-VL-4B-Instruct` 按角色 LoRA 规范生成自然语言 `.txt` 标注与触发词前缀。
+3. **L4 / A100 自适应微调**：第 6 ~ 7 格按显存自动匹配档位（L4 24GB 自动开启 `qfloat8` + `cache_text_embeddings` + `low_vram`；A100 80GB 跑满血 `BF16`），采用 Krea 2 专用的 `flowmatch + timestep_type: linear`，所有 checkpoint 与预览图实时落盘 Drive，断连重跑自动续训。
+4. **选步数并一键发布到 ComfyUI**：第 8 格对比各步数预览图，挑选最像且未过拟合的 checkpoint 一键复制到 `MyDrive/ComfyUI_Krea2/models/loras/`，回到 `comfyui_krea2_colab.ipynb`（挂在 `krea2_turbo_fp8_scaled` 上即可 8 步极速出图）或填入 `comfyui-batch-gen` 的 `lora_name / lora_trigger` 即可批量使用。
 
 ---
 

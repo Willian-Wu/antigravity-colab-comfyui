@@ -1,0 +1,46 @@
+{
+  "job_name": "Character LoRA - 6-World Pure T2I Showcase",
+  "deterministic_seeds": true,
+  "defaults": {
+    "workflow": "krea2_turbo_t2i",
+    "unet_name": "auto",
+    "clip_name": "auto",
+    "vae_name": "auto",
+    "lora_name": "krea2_my_character_lora_step1000.safetensors",
+    "lora_strength": 0.85,
+    "lora_trigger": "ohwx_char",
+    "width": 896,
+    "height": 1152,
+    "steps": 8,
+    "cfg": 1.0,
+    "sampler_name": "euler",
+    "scheduler": "simple",
+    "prompt_enhance": false
+  },
+  "prompts": [
+    {
+      "slug": "world_01_cyberpunk_rain_alley",
+      "prompt": "Semi-realistic painterly anime illustration, dramatic cinematic three-quarter portrait in a rain-soaked cyberpunk night street. Anime girl wearing a sleek futuristic matte-black techwear cropped jacket with subtle gold trim over a dark fitted turtleneck, tactical belt straps, holding a transparent umbrella glowing with neon reflections. Vivid cyan and warm amber bokeh lights glistening across wet asphalt and drifting rain droplets behind her, dramatic neon rim lighting on her hair, no text, no readable signs, no logos, no borders."
+    },
+    {
+      "slug": "world_02_kyoto_sakura_kimono",
+      "prompt": "Semi-realistic painterly anime illustration, poetic vertical three-quarter shot in warm spring golden-hour sunlight. Anime girl smiling gently over her shoulder, wearing an opulent black-and-crimson silk furisode kimono embroidered with gold camellias and delicate white lace inner collar, holding a traditional crimson oil-paper parasol over her shoulder with bare hands. Ancient wooden Kyoto street bathed in warm sunset glow with cascading cherry blossom branches and swirling sakura petals, no text, no borders."
+    },
+    {
+      "slug": "world_03_moonlit_silver_valkyrie",
+      "prompt": "Semi-realistic painterly dark-fantasy anime illustration, epic low-angle action portrait under a colossal luminous moon. Anime girl with fierce focused gaze, wearing intricate engraved silver-and-obsidian gothic valkyrie light plate armor over a dark pleated battle skirt with a billowing crimson-lined black cape, gripping a glowing ornate silver halberd lance in gauntleted hands. Standing atop a crumbling gothic stone bridge above drifting mist and arcane embers, dramatic moonlight rim lighting, no text, no borders."
+    },
+    {
+      "slug": "world_04_golden_beach_sunset",
+      "prompt": "Semi-realistic painterly anime illustration, dreamy romantic golden-hour coastal medium-full portrait. Anime girl laughing warmly toward the viewer with a radiant joyful smile, wearing a breezy off-shoulder ivory lace summer sundress fluttering in the sea breeze, bare hands gently holding a wide-brimmed straw sun hat tilted against the wind. Shimmering turquoise ocean waves at sunset, warm amber-pink clouds across the horizon, glittering golden sun reflections on the water, no snow, no gothic armor, no text, no borders."
+    },
+    {
+      "slug": "world_05_backstage_rock_guitarist",
+      "prompt": "Semi-realistic painterly anime illustration, stylish atmospheric low-angle concert shot inside a moody livehouse stage. Anime girl with sharp playful smirk, wearing a distressed cropped black leather biker jacket with silver chains over a dark lace camisole and pleated plaid mini skirt, bare hands gripping a glossy crimson-and-black electric guitar slung across her body. Dramatic smoky magenta and warm tungsten stage spotlights cutting through hazy air behind her, glowing bokeh stage lights, no text, no borders."
+    },
+    {
+      "slug": "world_06_signature_remaster",
+      "prompt": "Semi-realistic painterly dark fairytale anime illustration, grand cinematic three-quarter portrait. Anime girl with an enigmatic confident smile, wearing her iconic black gothic maid dress with sheer black lace high-neck collar, antique silver brooch, brown buckled leather waist corset, white ruffled lace apron, black fitted gloves, ornate silver dagger and tiny glowing charms at her waist. Standing in front of a grand snow-frosted fairytale castle illuminated by warm amber windows under starry twilight skies, swirling golden magic sparkles, no text, no borders."
+    }
+  ]
+}

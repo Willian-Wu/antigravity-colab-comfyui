@@ -1,0 +1,58 @@
+{
+  "job_name": "Character LoRA - 8-Shot Coverage & Decoupling Pack",
+  "deterministic_seeds": true,
+  "defaults": {
+    "workflow": "krea2_style_reference",
+    "style_images": [
+      "./refs/character_anchor.png"
+    ],
+    "unet_name": "auto",
+    "clip_name": "auto",
+    "vae_name": "auto",
+    "lora_name": "krea2_style_reference.safetensors",
+    "lora_strength": 0.85,
+    "width": 896,
+    "height": 1152,
+    "steps": 8,
+    "cfg": 1.0,
+    "sampler_name": "euler",
+    "scheduler": "simple",
+    "prompt_enhance": false
+  },
+  "prompts": [
+    {
+      "slug": "01_closeup_front_portrait",
+      "prompt": "Semi-realistic painterly anime portrait illustration, crisp front-facing head-and-shoulders close-up centered on her face. The same young anime girl with long voluminous honey-blonde high twin tails tied with large black satin bows, soft wispy bangs framing her pale face, luminous olive-green eyes looking directly at the viewer with a gentle poised smile, ornate silver drop earrings, wearing her signature dark lace high-neck collar. Soft even natural daylight illuminating her facial features cleanly, minimal pale warm-gray studio backdrop with smooth bokeh, no snow, no night shadows, no text, no borders."
+    },
+    {
+      "slug": "02_closeup_side_profile",
+      "prompt": "Semi-realistic painterly anime portrait illustration, refined three-quarter side profile close-up from shoulder up. The same young anime girl with long honey-blonde high twin tails tied with black satin bows, wispy bangs, luminous olive-green eyes glancing sideways with a faint playful smirk, silver filigree drop earrings catching warm morning rim light against a clean airy pale cream softly blurred backdrop, crisp facial anatomy, no snow, no dark night sky, no text, no borders."
+    },
+    {
+      "slug": "03_daylight_fullbody_front",
+      "prompt": "Semi-realistic painterly anime character illustration, clean full-body standing portrait head-to-toe in eye-level neutral front three-quarter pose. The same character with honey-blonde high twin tails, black bows, luminous olive-green eyes, wearing her complete signature outfit from collar to vintage lace-up boots. Standing poised on a sunlit clean pale stone courtyard terrace under bright overcast daylight, minimal softly blurred architectural background, crisp full-outfit readability, no snow, no night, no text, no borders."
+    },
+    {
+      "slug": "04_daylight_fullbody_back_turn",
+      "prompt": "Semi-realistic painterly anime character illustration, full-body standing three-quarter back view looking gracefully back over her shoulder toward the viewer. The same character with cascading long honey-blonde high twin tails tied with large black satin bows, wispy bangs clearly visible, luminous olive-green eyes glancing back with a serene smile, showing the tailored back silhouette of her outfit. Bright soft natural daylight in a clean minimalist sunlit pale hallway, clear hair and costume silhouette, no snow, no night, no text, no borders."
+    },
+    {
+      "slug": "05_sunny_garden_bright_smile",
+      "prompt": "Semi-realistic painterly anime illustration, cheerful bright medium portrait in warm golden afternoon sunlight. The same character with honey-blonde high twin tails and black bows, sparkling luminous olive-green eyes smiling warmly and brightly with relaxed joy, wearing her signature outfit. Leaning casually against a sunlit pale limestone garden balustrade surrounded by blooming cream roses and sunlit green foliage, bright clear daytime lighting with dappled sun across her hair, no snow, no eerie shadows, no text, no borders."
+    },
+    {
+      "slug": "06_expression_curious_indoor",
+      "prompt": "Semi-realistic painterly anime illustration, expressive eye-level chest-up portrait in bright soft diffused indoor daylight. The same character with honey-blonde high twin tails and black bows, wide curious slightly surprised luminous olive-green eyes and softly parted lips, gently tilting her head while resting one fingertip near her chin in thoughtful curiosity. Set in a bright sunlit cream-and-wood antique library alcove with clean airy pastel depth of field, no snow, no night shadows, no text, no borders."
+    },
+    {
+      "slug": "07_casual_sweater_daylight",
+      "lora_strength": 0.78,
+      "prompt": "Semi-realistic painterly anime illustration, clean relaxed medium portrait in bright natural daytime cafe lighting. The exact same young anime girl with long voluminous honey-blonde high twin tails tied with black satin bows, wispy bangs framing her pale face, luminous olive-green eyes with a gentle warm smile, silver filigree drop earrings, wearing NO headdress and NO signature costume. Instead she wears a cozy cream-white knit cardigan over a soft ivory collared blouse with a small black ribbon tie, dark pleated skirt, bare hands resting lightly on a sunlit oak table beside a latte cup. Bright airy modern European cafe interior, zero gothic armor, zero snow, no text, no borders."
+    },
+    {
+      "slug": "08_casual_coat_autumn_street",
+      "lora_strength": 0.78,
+      "prompt": "Semi-realistic painterly anime illustration, crisp eye-level three-quarter portrait in bright clear sunny autumn daylight. The exact same young anime girl with long flowing honey-blonde high twin tails tied with black satin bows, wispy bangs, luminous olive-green eyes with a cool poised confident gaze, silver drop earrings, wearing NO headdress and NO weapons. Instead she wears a tailored warm camel-beige double-breasted wool trench coat over a fitted black turtleneck sweater and delicate silver pendant necklace, hands tucked casually into her coat pockets. Standing along a bright sunlit European stone promenade lined with golden autumn trees under a clear blue sky, zero snow, zero night, no text, no borders."
+    }
+  ]
+}
