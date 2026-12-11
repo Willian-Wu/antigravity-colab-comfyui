@@ -38,6 +38,7 @@ All execution is handled by the zero-dependency Python 3 runner: [scripts/comfy_
      --server "<COMFY_URL>"
    ```
 3. If `probe` fails (e.g., HTTP 530), guide the user to verify Colab Cell 5 is running (or switch `TUNNEL_MODE` between `cloudflared` and `colab_proxy`).
+   - **Headless `colab exec` note**: When launching ComfyUI headlessly via `colab exec` instead of Colab Web UI Cell 5, keep the ComfyUI launcher running in the foreground of `colab exec -s <name> --timeout 0` (backgrounded locally) rather than detaching it with `nohup` and exiting `colab exec` — otherwise Colab sees the Jupyter kernel as `IDLE` and may reclaim the VM after ~30 minutes mid-batch.
 
 ---
 

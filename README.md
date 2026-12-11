@@ -72,6 +72,7 @@
 │   │   ├── SKILL.md                                   # 补盲、预拉、挑图上传、实时看板与盯盘早停手册
 │   │   ├── scripts/prefetch_l4_models.py              # Colab L4 零显存后台模型预拉脚本（原子落盘 Drive）
 │   │   ├── scripts/train_dashboard.py                 # LoRA 训练左状态/右日志双栏实时看板（支持 token 保护）
+│   │   ├── scripts/run_train_headless.py              # colab exec 前台保活训练启动器（防 30 分钟空闲回收）
 │   │   ├── examples/                                  # lora_coverage_8.json / lora_showcase_6.json
 │   │   └── references/character-lora-training.md      # L4 角色 LoRA 特训与早停实战手册
 │   └── wan22-i2v/                                     # Skill 3：Wan 2.2 14B FP8 图生视频
