@@ -862,9 +862,55 @@ def cmd_run(args: argparse.Namespace) -> int:
     if args.limit and args.limit > 0:
         items = items[: args.limit]
 
+    run_log_path = out_dir / "run.log"
+
+    def log_msg(msg: str, *, err: bool = False) -> None:
+        ts = time.strftime("%H:%M:%S")
+        stream = sys.stderr if err else sys.stdout
+        print(msg, file=stream, flush=True)
+        try:
+            with run_log_path.open("a", encoding="utf-8") as lf:
+                lf.write(f"[{ts}] {msg}\n")
+        except Exception:
+            pass
+
+    dash_httpd = None
+    dash_state = None
+    dash_url: str | None = None
+    if getattr(args, "dashboard", False):
+        scripts_dir = str(Path(__file__).resolve().parent)
+        if scripts_dir not in sys.path:
+            sys.path.insert(0, scripts_dir)
+        import batch_dashboard  # type: ignore
+
+        try:
+            dash_httpd, dash_state, dash_url = batch_dashboard.start_background_dashboard(
+                manifest_path,
+                out_dir,
+                server_url=server,
+                port=int(getattr(args, "dashboard_port", 8765)),
+                log_path=run_log_path,
+            )
+            log_msg(f"📊 Live dashboard: {dash_url}")
+            if getattr(args, "dashboard_open", False) or getattr(args, "dashboard_open_app", None):
+                batch_dashboard.open_dashboard_url(
+                    dash_url,
+                    app_name=getattr(args, "dashboard_open_app", None),
+                )
+        except OSError as exc:
+            log_msg(f"⚠️  Could not start live dashboard on port {args.dashboard_port}: {exc}", err=True)
+
     # Probe server once to resolve "auto" weights
-    print(f"🔌 Connecting to ComfyUI: {server}", flush=True)
-    server_info = probe_server_info(server, timeout=30.0)
+    log_msg(f"🔌 Connecting to ComfyUI: {server}")
+    try:
+        server_info = probe_server_info(server, timeout=30.0)
+    except Exception:
+        if dash_state is not None:
+            dash_state.stop()
+        if dash_httpd is not None:
+            dash_httpd.shutdown()
+            dash_httpd.server_close()
+        raise
     avail = server_info["models"]
     client_id = f"comfy-batch-{uuid.uuid4().hex[:8]}"
 
@@ -873,7 +919,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     def handle_sigint(signum: int, frame: Any) -> None:
         nonlocal interrupted
         interrupted = True
-        print("\n🛑 Interrupted! Requesting ComfyUI /interrupt...", flush=True)
+        log_msg("\n🛑 Interrupted! Requesting ComfyUI /interrupt...")
         try:
             http_request_json(f"{server}/interrupt", method="POST", payload={}, timeout=5.0)
         except Exception:
@@ -893,7 +939,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         res = http_upload_image(server, lp, remote_name)
         stored = res.get("name") or remote_name
         upload_cache[digest] = stored
-        print(f"📤 Uploaded reference image: {lp.name} -> {stored}", flush=True)
+        log_msg(f"📤 Uploaded reference image: {lp.name} -> {stored}")
         return stored
 
     def append_ledger(rec: dict[str, Any]) -> None:
@@ -908,141 +954,145 @@ def cmd_run(args: argparse.Namespace) -> int:
     consecutive_errors = 0
     gen_times: list[float] = []
 
-    for idx, item in enumerate(items, start=1):
-        if interrupted:
-            break
-
-        existing_out = next(
-            (
-                cand
-                for ext in (".png", ".jpg", ".jpeg", ".webp")
-                if (cand := images_dir / f"{item.slug}{ext}").is_file() and cand.stat().st_size > 1024
-            ),
-            None,
-        )
-        if args.skip_existing and existing_out is not None:
-            skipped += 1
-            print(f"[{idx}/{len(items)}] ⏭️  Skip existing: {item.slug}", flush=True)
-            append_ledger(
-                {
-                    "slug": item.slug,
-                    "status": "skipped",
-                    "prompt": item.prompt,
-                    "seed": item.seed,
-                    "image_rel": f"images/{existing_out.name}",
-                    "ts": int(time.time()),
-                }
-            )
-            continue
-
-        # Resolve auto model names
-        resolved_item = BatchItem(
-            **{
-                **item.__dict__,
-                "unet_name": pick_model(item.unet_name, avail["unet"], AUTO_UNET_PRIORITY, AUTO_UNET_PRIORITY[0]),
-                "clip_name": pick_model(item.clip_name, avail["clip"], AUTO_CLIP_PRIORITY, AUTO_CLIP_PRIORITY[0]),
-                "vae_name": pick_model(item.vae_name, avail["vae"], AUTO_VAE_PRIORITY, AUTO_VAE_PRIORITY[0]),
-            }
-        )
-
-        last_err: str | None = None
-        t0 = time.monotonic()
-        for attempt in range(1, args.retries + 2):
+    try:
+        for idx, item in enumerate(items, start=1):
             if interrupted:
                 break
-            try:
-                uploaded_refs = [ensure_uploaded(p) for p in resolved_item.style_images]
-                if resolved_item.workflow == "krea2_turbo_t2i":
-                    prompt_graph = build_krea2_turbo_t2i_api(resolved_item)
-                elif resolved_item.workflow == "krea2_style_reference":
-                    prompt_graph = build_krea2_style_reference_api(resolved_item, uploaded_refs)
-                else:
-                    prompt_graph = build_custom_api(resolved_item, uploaded_refs)
 
-                prompt_id, out_imgs = submit_and_wait(
-                    server=server,
-                    prompt_graph=prompt_graph,
-                    client_id=client_id,
-                    timeout=args.timeout,
-                    poll_interval=args.poll_interval,
-                )
-                if not out_imgs:
-                    raise RuntimeError(f"ComfyUI returned no output images for prompt_id={prompt_id}")
-
-                img_desc = out_imgs[0]
-                query = urllib.parse.urlencode(
-                    {
-                        "filename": img_desc["filename"],
-                        "subfolder": img_desc.get("subfolder", ""),
-                        "type": img_desc.get("type", "output"),
-                    }
-                )
-                img_bytes = http_download_bytes(f"{server}/view?{query}", timeout=120.0)
-                if len(img_bytes) < 1024:
-                    raise RuntimeError(f"Downloaded image too small ({len(img_bytes)} bytes)")
-
-                ext = Path(img_desc["filename"]).suffix.lower() or ".png"
-                final_out = images_dir / f"{item.slug}{ext}"
-                final_out.write_bytes(img_bytes)
-
-                elapsed = time.monotonic() - t0
-                gen_times.append(elapsed)
-                completed += 1
-                consecutive_errors = 0
-                last_err = None
-                print(
-                    f"[{idx}/{len(items)}] ✅ {item.slug} ({elapsed:.1f}s, {len(img_bytes) / 1024:.0f} KB)",
-                    flush=True,
-                )
+            existing_out = next(
+                (
+                    cand
+                    for ext in (".png", ".jpg", ".jpeg", ".webp")
+                    if (cand := images_dir / f"{item.slug}{ext}").is_file() and cand.stat().st_size > 1024
+                ),
+                None,
+            )
+            if args.skip_existing and existing_out is not None:
+                skipped += 1
+                log_msg(f"[{idx}/{len(items)}] ⏭️  Skip existing: {item.slug}")
                 append_ledger(
                     {
                         "slug": item.slug,
-                        "status": "ok",
+                        "status": "skipped",
                         "prompt": item.prompt,
                         "seed": item.seed,
-                        "prompt_id": prompt_id,
-                        "elapsed_s": round(elapsed, 2),
-                        "bytes": len(img_bytes),
-                        "image_rel": f"images/{final_out.name}",
+                        "image_rel": f"images/{existing_out.name}",
                         "ts": int(time.time()),
                     }
                 )
-                break
-            except Exception as exc:
-                last_err = f"{type(exc).__name__}: {exc}"
-                if attempt <= args.retries and not interrupted:
-                    backoff = min(30, 3 * attempt)
-                    print(
-                        f"[{idx}/{len(items)}] ⚠️  Attempt {attempt} failed for {item.slug}: {last_err}. Retrying in {backoff}s...",
-                        flush=True,
-                    )
-                    time.sleep(backoff)
+                continue
 
-        if last_err is not None and not interrupted:
-            failed += 1
-            consecutive_errors += 1
-            print(f"[{idx}/{len(items)}] ❌ Failed {item.slug}: {last_err}", flush=True)
-            append_ledger(
-                {
-                    "slug": item.slug,
-                    "status": "failed",
-                    "prompt": item.prompt,
-                    "seed": item.seed,
-                    "error": last_err,
-                    "ts": int(time.time()),
+            # Resolve auto model names
+            resolved_item = BatchItem(
+                **{
+                    **item.__dict__,
+                    "unet_name": pick_model(item.unet_name, avail["unet"], AUTO_UNET_PRIORITY, AUTO_UNET_PRIORITY[0]),
+                    "clip_name": pick_model(item.clip_name, avail["clip"], AUTO_CLIP_PRIORITY, AUTO_CLIP_PRIORITY[0]),
+                    "vae_name": pick_model(item.vae_name, avail["vae"], AUTO_VAE_PRIORITY, AUTO_VAE_PRIORITY[0]),
                 }
             )
 
-        render_gallery(out_dir, title=job_title)
+            last_err: str | None = None
+            t0 = time.monotonic()
+            for attempt in range(1, args.retries + 2):
+                if interrupted:
+                    break
+                try:
+                    uploaded_refs = [ensure_uploaded(p) for p in resolved_item.style_images]
+                    if resolved_item.workflow == "krea2_turbo_t2i":
+                        prompt_graph = build_krea2_turbo_t2i_api(resolved_item)
+                    elif resolved_item.workflow == "krea2_style_reference":
+                        prompt_graph = build_krea2_style_reference_api(resolved_item, uploaded_refs)
+                    else:
+                        prompt_graph = build_custom_api(resolved_item, uploaded_refs)
 
-        if consecutive_errors >= args.max_consecutive_errors:
-            print(
-                f"🛑 Circuit breaker tripped: {consecutive_errors} consecutive failures. "
-                "Stopping batch cleanly; re-run with --skip-existing once server is healthy.",
-                file=sys.stderr,
-                flush=True,
-            )
-            break
+                    prompt_id, out_imgs = submit_and_wait(
+                        server=server,
+                        prompt_graph=prompt_graph,
+                        client_id=client_id,
+                        timeout=args.timeout,
+                        poll_interval=args.poll_interval,
+                    )
+                    if not out_imgs:
+                        raise RuntimeError(f"ComfyUI returned no output images for prompt_id={prompt_id}")
+
+                    img_desc = out_imgs[0]
+                    query = urllib.parse.urlencode(
+                        {
+                            "filename": img_desc["filename"],
+                            "subfolder": img_desc.get("subfolder", ""),
+                            "type": img_desc.get("type", "output"),
+                        }
+                    )
+                    img_bytes = http_download_bytes(f"{server}/view?{query}", timeout=120.0)
+                    if len(img_bytes) < 1024:
+                        raise RuntimeError(f"Downloaded image too small ({len(img_bytes)} bytes)")
+
+                    ext = Path(img_desc["filename"]).suffix.lower() or ".png"
+                    final_out = images_dir / f"{item.slug}{ext}"
+                    final_out.write_bytes(img_bytes)
+
+                    elapsed = time.monotonic() - t0
+                    gen_times.append(elapsed)
+                    completed += 1
+                    consecutive_errors = 0
+                    last_err = None
+                    log_msg(
+                        f"[{idx}/{len(items)}] ✅ {item.slug} ({elapsed:.1f}s, {len(img_bytes) / 1024:.0f} KB)"
+                    )
+                    append_ledger(
+                        {
+                            "slug": item.slug,
+                            "status": "ok",
+                            "prompt": item.prompt,
+                            "seed": item.seed,
+                            "prompt_id": prompt_id,
+                            "elapsed_s": round(elapsed, 2),
+                            "bytes": len(img_bytes),
+                            "image_rel": f"images/{final_out.name}",
+                            "ts": int(time.time()),
+                        }
+                    )
+                    break
+                except Exception as exc:
+                    last_err = f"{type(exc).__name__}: {exc}"
+                    if attempt <= args.retries and not interrupted:
+                        backoff = min(30, 3 * attempt)
+                        log_msg(
+                            f"[{idx}/{len(items)}] ⚠️  Attempt {attempt} failed for {item.slug}: {last_err}. Retrying in {backoff}s..."
+                        )
+                        time.sleep(backoff)
+
+            if last_err is not None and not interrupted:
+                failed += 1
+                consecutive_errors += 1
+                log_msg(f"[{idx}/{len(items)}] ❌ Failed {item.slug}: {last_err}")
+                append_ledger(
+                    {
+                        "slug": item.slug,
+                        "status": "failed",
+                        "prompt": item.prompt,
+                        "seed": item.seed,
+                        "error": last_err,
+                        "ts": int(time.time()),
+                    }
+                )
+
+            render_gallery(out_dir, title=job_title)
+
+            if consecutive_errors >= args.max_consecutive_errors:
+                log_msg(
+                    f"🛑 Circuit breaker tripped: {consecutive_errors} consecutive failures. "
+                    "Stopping batch cleanly; re-run with --skip-existing once server is healthy.",
+                    err=True,
+                )
+                break
+    finally:
+        if dash_state is not None:
+            dash_state.stop()
+        if dash_httpd is not None:
+            dash_httpd.shutdown()
+            dash_httpd.server_close()
 
     gallery_path = render_gallery(out_dir, title=job_title)
     total_elapsed = time.monotonic() - started_all
@@ -1060,6 +1110,8 @@ def cmd_run(args: argparse.Namespace) -> int:
         "images_dir": str(images_dir),
         "gallery_path": str(gallery_path),
         "ledger_path": str(ledger_path),
+        "run_log_path": str(run_log_path),
+        "dashboard_url": dash_url,
     }
 
     if args.json_summary:
@@ -1079,6 +1131,22 @@ def cmd_gallery(args: argparse.Namespace) -> int:
     gp = render_gallery(out_dir, title=args.title or out_dir.name)
     print(f"🖼️  Gallery written: {gp}")
     return 0
+
+
+def cmd_dashboard(args: argparse.Namespace) -> int:
+    scripts_dir = str(Path(__file__).resolve().parent)
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+    import batch_dashboard  # type: ignore
+
+    argv = ["--manifest", args.manifest, "--out", args.out, "--port", str(args.port)]
+    if args.server:
+        argv.extend(["--server", args.server])
+    if args.open:
+        argv.append("--open")
+    if args.open_app:
+        argv.extend(["--open-app", args.open_app])
+    return batch_dashboard.main(argv)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -1107,6 +1175,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--timeout", type=float, default=600.0, help="Per-image timeout in seconds")
     p_run.add_argument("--poll-interval", type=float, default=2.0, help="History poll interval in seconds")
     p_run.add_argument("--limit", type=int, default=0, help="Optional cap on number of images to run")
+    p_run.add_argument("--dashboard", action="store_true", help="Launch live two-column progress dashboard while running")
+    p_run.add_argument("--dashboard-port", type=int, default=8765, help="Port for live dashboard (default: 8765)")
+    p_run.add_argument("--dashboard-open", action="store_true", help="Open live dashboard in browser on startup")
+    p_run.add_argument("--dashboard-open-app", default=None, help="Optional macOS browser app (e.g. 'Microsoft Edge')")
     p_run.add_argument("--json-summary", action="store_true", help="Print machine-readable JSON summary at end")
     p_run.set_defaults(func=cmd_run)
 
@@ -1114,6 +1186,15 @@ def build_parser() -> argparse.ArgumentParser:
     p_gal.add_argument("--out", required=True, help="Output directory containing results.jsonl")
     p_gal.add_argument("--title", help="Custom HTML title")
     p_gal.set_defaults(func=cmd_gallery)
+
+    p_dash = sub.add_parser("dashboard", help="Serve standalone live two-column progress dashboard for a batch job.")
+    p_dash.add_argument("--manifest", required=True, help="Path to prompts.json")
+    p_dash.add_argument("--out", required=True, help="Batch output directory")
+    p_dash.add_argument("--server", default="", help="Optional ComfyUI base URL for live queue polling")
+    p_dash.add_argument("--port", type=int, default=8765, help="Local listen port (default: 8765)")
+    p_dash.add_argument("--open", action="store_true", help="Open dashboard in browser")
+    p_dash.add_argument("--open-app", default=None, help="Optional macOS browser app (e.g. 'Microsoft Edge')")
+    p_dash.set_defaults(func=cmd_dashboard)
 
     return p
 

@@ -83,12 +83,15 @@ python3 .agents/skills/comfyui-batch-gen/scripts/comfy_batch.py run \
   --server "<COMFY_URL>" \
   --manifest "<JOB_DIR>/prompts.json" \
   --out "<JOB_DIR>/out" \
+  --dashboard \
+  --dashboard-port 8765 \
   --retries 2 \
   --timeout 600 \
   --json-summary
 ```
 
 Key behaviors built into `comfy_batch.py run`:
+- **Live two-column progress dashboard (`--dashboard`)**: Starts a local zero-dependency dashboard via [scripts/batch_dashboard.py](./scripts/batch_dashboard.py) on `http://127.0.0.1:8765` (left column: progress bar, KPIs, ETA, auto-updating thumbnail grid; right column: sticky live `<out>/run.log`). Add `--dashboard-open` or `--dashboard-open-app "Microsoft Edge"` to auto-open on start, or inspect any existing run standalone via `comfy_batch.py dashboard --manifest ... --out ...`.
 - **Auto-detects L4 FP8 vs A100 BF16** when `unet_name`/`clip_name` is `"auto"`.
 - **Deduplicates reference image uploads** (`/upload/image`) by SHA-256 so shared `style_images` upload only once per run.
 - **Resumable ledger**: Writes every completed/failed item to `<JOB_DIR>/out/results.jsonl`, downloads PNGs to `<JOB_DIR>/out/images/<slug>.png`, and updates `<JOB_DIR>/out/gallery.html` incrementally after each image.

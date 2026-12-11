@@ -60,11 +60,14 @@ Guide the user through `krea2_lora_train_colab.ipynb` on a fresh L4:
 2. **Cell 3 (`av` & `mutagen`)**: If an older notebook copy hits `No module named 'av'`, run `pip install -q av mutagen` in Colab Terminal and re-run Cell 7 (no runtime restart needed).
 3. **Cell 4**: Reuses prefetched `krea2_raw_bf16.safetensors` in 0 seconds.
 4. **Cell 5 Caption Sanity Check**: Spot-check 2–3 `.txt` files on Drive (`gdrive readonly download`). Confirm they describe **only pose, outfit, framing, background, and lighting** — never permanent hair/eye color.
-5. **Scheduled Supervision (`schedule` tool)**:
+5. **Live Two-Column Training Dashboard (`train_dashboard.py`)**:
+   - In `krea2_lora_train_colab.ipynb` Cell 7, `ENABLE_LIVE_DASHBOARD = True` automatically tees logs to `/content/train_live.log` and launches [scripts/train_dashboard.py](./scripts/train_dashboard.py) on port `8766` (protected by a random query token) over `cloudflared` or `colab_proxy`: left column shows live step progress bar, Loss, `s/it` & ETA, GPU utilization/VRAM, saved `.safetensors` checkpoints, and grouped preview samples; right column shows a sticky auto-scrolling log panel.
+   - For headless CLI runs (`colab exec`), upload `scripts/train_dashboard.py` to `/content/train_dashboard.py` and start it alongside `ai-toolkit/run.py` with `--log`, `--out-dir`, `--total-steps`, and `--token`.
+6. **Scheduled Supervision (`schedule` tool)**:
    - Set `CronExpression: "*/25 * * * *"`, `MaxIterations: 20` (measured L4 `l4_24gb_fp8` cycle: `~37 min` per 250 steps + `~14 min` for 4×1024px samples = **`~50.5 min`**). Alert if stalled `> 55 min`.
    - Download & visually inspect (`read_file`) `samples/` at **Steps 500, 750, 1000, 1250**.
    - **Early-stop sweet spot**: Commonly **Step 1000** (100% locked eyes/hair/face on blank prompts + clean outfit decoupling on casual prompts) — saves **~3.5 hours (~6 CU)** vs running all 2000 steps.
-6. **Cell 8 Publish & Shutdown**: Remind the user to leave `PUBLISH_FILENAME` **empty** (or a bare filename, never a directory path), publish to `MyDrive/ComfyUI_Krea2/models/loras/`, cancel the `schedule` task (`manage_task kill`), and **disconnect the training L4 runtime**.
+7. **Cell 8 Publish & Shutdown**: Remind the user to leave `PUBLISH_FILENAME` **empty** (or a bare filename, never a directory path), publish to `MyDrive/ComfyUI_Krea2/models/loras/`, cancel the `schedule` task (`manage_task kill`), and **disconnect the training L4 runtime**.
 
 ---
 

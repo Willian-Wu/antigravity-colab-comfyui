@@ -44,8 +44,8 @@
 - **开箱即用的预置工作流**
   - 自动拉取官方 `Krea-2 文生图`（`krea2_turbo_t2i.json`）与 `Krea-2 风格参考`（`krea2_style_reference.json`）模板，并自动将模板内的权重文件名替换为本次下载的版本，免去手动改节点下拉框。
 - **内置 3 个模块化的 Antigravity Skill（克隆即用，按需加载）**
-  - **`comfyui-batch-gen`**：纯 Python 3 标准库实现（零 `pip install` 依赖），支持 `probe` 探活、`validate` 零算力预检与 CU 成本估算、SHA-256 去重参考图上传、多变体展开（`variants`）、瞬态超时重试、连续失败熔断、`--skip-existing` 断连续跑、自动下载本地成图并实时生成暗色网页画廊 `gallery.html`；除内置 Krea 2 T2I 与 Style Reference API 图外，还支持加载任意从 ComfyUI 导出的 API JSON（兼容 FLUX.2 / Qwen-Image / SDXL 等）；
-  - **`krea2-lora-train`**：角色 LoRA 特训全闭环，涵盖 8 张补盲解耦数据集生成、零显存后台预拉底模（`prefetch_l4_models.py`）、全量质检挑图与 Drive 上传、训练过程定时盯盘与早停甜点选步、纯 T2I 跨界首秀验证；
+  - **`comfyui-batch-gen`**：纯 Python 3 标准库实现（零 `pip install` 依赖），支持 `probe` 探活、`validate` 零算力预检与 CU 成本估算、SHA-256 去重参考图上传、多变体展开（`variants`）、瞬态超时重试、连续失败熔断、`--skip-existing` 断连续跑、`--dashboard` **左状态/右日志双栏实时进度看板**（`batch_dashboard.py`），以及自动下载本地成图并实时生成暗色网页画廊 `gallery.html`；除内置 Krea 2 T2I 与 Style Reference API 图外，还支持加载任意从 ComfyUI 导出的 API JSON（兼容 FLUX.2 / Qwen-Image / SDXL 等）；
+  - **`krea2-lora-train`**：角色/画风 LoRA 特训全闭环，涵盖 8 张补盲解耦数据集生成、零显存后台预拉底模（`prefetch_l4_models.py`）、全量质检挑图与 Drive 上传、**左状态/右日志双栏实时训练看板**（`train_dashboard.py`，已内置到训练 Notebook 第 7 格）、定时盯盘与早停甜点选步、纯 T2I 跨界首秀验证；
   - **`wan22-i2v`**：基于 **Wan 2.2 14B FP8 + LightX2V 4 步加速** 的画质优先图生视频 API 工具链（`run_wan22_i2v.py`），自动处理 L4 显存移交与动态卡输出。
 - **双模式公网访问 & 健壮排障**
   - 默认内置 `cloudflared` 临时隧道（免注册，电脑/手机均可访问），并自动附加 `--enable-cors-header *` 避免跨站 403；同时支持切换 Google Colab 原生 `colab_proxy` 端口代理。
@@ -64,12 +64,14 @@
 ├── .agents/skills/                                    # Antigravity 工作区 Skills（克隆即用）
 │   ├── comfyui-batch-gen/                             # Skill 1：批量出图与 Style Reference
 │   │   ├── SKILL.md                                   # 自动化出图操作手册与硬规则
-│   │   ├── scripts/comfy_batch.py                     # 零依赖 ComfyUI 无人值守批处理 CLI
+│   │   ├── scripts/comfy_batch.py                     # 零依赖 ComfyUI 无人值守批处理 CLI（支持 --dashboard）
+│   │   ├── scripts/batch_dashboard.py                 # 批量出图左状态/右日志双栏实时进度看板
 │   │   ├── examples/                                  # prompts.example.json / dark_fairytale_20.json
 │   │   └── references/architecture-and-tips.md        # 清单规范、自定义 API 工作流与成本参考
-│   ├── krea2-lora-train/                              # Skill 2：Krea 2 角色 LoRA 特训与盯盘
-│   │   ├── SKILL.md                                   # 补盲、预拉、挑图上传、盯盘早停手册
+│   ├── krea2-lora-train/                              # Skill 2：Krea 2 LoRA 特训与盯盘
+│   │   ├── SKILL.md                                   # 补盲、预拉、挑图上传、实时看板与盯盘早停手册
 │   │   ├── scripts/prefetch_l4_models.py              # Colab L4 零显存后台模型预拉脚本（原子落盘 Drive）
+│   │   ├── scripts/train_dashboard.py                 # LoRA 训练左状态/右日志双栏实时看板（支持 token 保护）
 │   │   ├── examples/                                  # lora_coverage_8.json / lora_showcase_6.json
 │   │   └── references/character-lora-training.md      # L4 角色 LoRA 特训与早停实战手册
 │   └── wan22-i2v/                                     # Skill 3：Wan 2.2 14B FP8 图生视频
